@@ -135,7 +135,7 @@ def process_event(sim,surrogate_model, results):
         
     
         return None
-    except ZeroDivisionError as e:
+    except Exception as e:
 
 
         if (

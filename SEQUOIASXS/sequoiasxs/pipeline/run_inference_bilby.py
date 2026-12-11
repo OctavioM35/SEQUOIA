@@ -10,8 +10,9 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
-# Optional: only if it still hangs with the default layer
-# os.environ["NUMBA_THREADING_LAYER"] = "omp"
+# Use Numba's fork-safe workqueue layer; GNU OpenMP aborts in forked workers
+# when Numba parallel=True kernels (e.g. dansur) ran in the parent process.
+os.environ.setdefault("NUMBA_THREADING_LAYER", "workqueue")
 
 try:
     import threadpoolctl
@@ -143,7 +144,7 @@ def run_inference(ifos, dicc,targ_keys, priors, outdir,folder):
         priors=priors,
         distance_marginalization=False,
         phase_marginalization=False,
-        time_marginalization=False,
+        time_marginalization=True,
         jitter_time=False,
     )
 
@@ -171,9 +172,9 @@ def run_inference(ifos, dicc,targ_keys, priors, outdir,folder):
                 clean=not dicc["inference"]["resume"],
                 outdir=outdir,
                 label=label,
-                npool=1,
+                npool=10,
                 stopping=dicc["inference"]["stopping"],
-                sampling_seed=dicc["inference"]["sampling-seed"]
+                sampling_seed=dicc["inference"]["sampling-seed"] 
             )
     plt.figure()
     plt.plot(ifos[0].time_array, ifos[0].whitened_time_domain_strain, label='H1 strain')

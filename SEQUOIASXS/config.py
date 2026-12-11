@@ -82,7 +82,7 @@ surrogate_model_to_use = [ 'DANSurHM', 'NRSur7dq4' , 'NRHybSur3dq8']  # Options:
 #True -> skips processed events
 skip = False
 
-npoints = 500
+npoints = 1000
 
 stopping = 1
 
@@ -100,7 +100,7 @@ dicc = {
 
     "duration": 'to be determined',
 
-    "sampling-frequency": 4096,
+    "sampling-frequency": 2048,
 
     # --------------------------------------------------------
     # Waveform parameter configuration

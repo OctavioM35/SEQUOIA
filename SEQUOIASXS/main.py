@@ -2,6 +2,17 @@
 
 import os
 import sys
+
+# Limit thread pools and use Numba's fork-safe workqueue layer before any
+# scientific/ML libraries are imported, preventing OpenMP fork aborts when npool > 1.
+os.environ.setdefault("NUMBA_NUM_THREADS", "1")
+os.environ.setdefault("NUMBA_THREADING_LAYER", "workqueue")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+
 import sxs
 
 from config import *
