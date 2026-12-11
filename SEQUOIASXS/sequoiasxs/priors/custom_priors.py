@@ -20,7 +20,7 @@ def load_custom_priors(dicc):
 
     mc_inj = float(dicc.get("chirp_mass", dicc.get("inyection", {}).get("chirp_mass", 30.0)))
     tc_inj = float(dicc.get("geocent_time", 1126259462.0))
-    dist_inj = float(dicc.get("inyection", {}).get("luminosity_distance", 1000.0))
+    dist_inj = float(dicc.get("inyection", {}).get("luminosity_distance", 50.0))
 
     if dicc.get("precession_model", False) is False:
         # Non-precessing (aligned spin) model
@@ -28,11 +28,11 @@ def load_custom_priors(dicc):
 
         priors['chirp_mass'] = bilby.gw.prior.UniformInComponentsChirpMass(
             minimum=10,
-            maximum=100,
+            maximum=60,
             name='chirp_mass',
             latex_label=r'$\mathcal{M}$'
         )
-        priors['mass_ratio'] = bilby.gw.prior.UniformInComponentsMassRatio(minimum=0.125, maximum=1.0, name='mass_ratio')
+        priors['mass_ratio'] = bilby.gw.prior.UniformInComponentsMassRatio(minimum=1/4, maximum=1.0, name='mass_ratio')
         # priors['chi_1'] = bilby.gw.prior.AlignedSpin(
         #                                     a_prior=bilby.core.prior.Uniform(minimum=0, maximum=0.8, name=None, 
         #                                                                     latex_label=None, unit=None, boundary=None), 

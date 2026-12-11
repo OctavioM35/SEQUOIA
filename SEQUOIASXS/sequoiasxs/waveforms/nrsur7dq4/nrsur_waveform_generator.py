@@ -11,6 +11,22 @@ from sequoiasxs.waveforms.nrsur7dq4.nrsur_convert import nrsur_convert
 
 nrsur = gws.LoadSurrogate('NRSur7dq4')
 
+
+def _planck_taper_time(t, taper_width):
+    """Apply a smooth time-based Planck taper [0 -> 1] at the start of `t`."""
+    if taper_width <= 0.0 or len(t) < 4:
+        return np.ones_like(t, dtype=np.float64)
+    t0 = float(t[0])
+    t1 = t0 + float(taper_width)
+    w = np.ones_like(t, dtype=np.float64)
+    w[t <= t0] = 0.0
+    mid = (t > t0) & (t < t1)
+    if np.any(mid):
+        x = (t[mid] - t0) / (t1 - t0)
+        z = np.clip(1.0 / x + 1.0 / (x - 1.0), -700.0, 700.0)
+        w[mid] = 1.0 / (np.exp(z) + 1.0)
+    return w
+
 def make_my_gen_func(dicc):
     """
     Build the time-domain source model used by the Bilby waveform generator.
@@ -62,7 +78,6 @@ def make_my_gen_func(dicc):
 
         f_low = dicc.get("waveform", {}).get("f_low", dicc.get("waveform", {}).get("minimum-frequency", 20.0))
         f_ref = dicc.get("waveform", {}).get("f_ref", dicc.get("waveform", {}).get("reference-frequency", 20.0))
-
         domain, h, _ = nrsur(
             q=out["q"],
             chiA0=chiA0,
@@ -74,7 +89,7 @@ def make_my_gen_func(dicc):
             inclination=out["inclination"],
             dt=1 / dicc["sampling-frequency"],
             phi_ref=out["phi_ref"],
-            ellMax=2,
+            ellMax=int(dicc.get("ellMax", 4)),
             units="mks",
         )
 
@@ -90,9 +105,24 @@ def make_my_gen_func(dicc):
         t_elapsed = times - times[0]
         times_rel = np.where(t_elapsed <= t_post_max, t_elapsed, t_elapsed - duration_local)
 
-        h_plus = np.interp(times_rel, domain, h.real, left=0.0, right=0.0)
+        t_win_min = -(duration_local - t_post_max)
+        win_mask = domain >= t_win_min
+        dom_win = domain[win_mask]
+        h_win = h[win_mask]
+        if len(dom_win) < 2:
+            zeros = np.zeros_like(times_rel, dtype=np.float64)
+            return {"plus": zeros, "cross": zeros}
+
+        t_span = float(dom_win[-1] - dom_win[0])
+        f_low_val = float(f_low)
+        taper_w = min(0.15 * t_span, 1.5 / f_low_val if f_low_val > 0.0 else 0.05)
+        w_taper = _planck_taper_time(dom_win, taper_w)
+        hr = h_win.real * w_taper
+        hi = h_win.imag * w_taper
+
+        h_plus = np.interp(times_rel, dom_win, hr, left=0.0, right=0.0)
         # In NR convention h = h_+ - i h_x, so h_cross = -Im(h)
-        h_cross = np.interp(times_rel, domain, -h.imag, left=0.0, right=0.0)
+        h_cross = np.interp(times_rel, dom_win, -hi, left=0.0, right=0.0)
 
         return {
             "plus": h_plus,

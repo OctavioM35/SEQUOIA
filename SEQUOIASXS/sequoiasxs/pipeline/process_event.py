@@ -1,12 +1,13 @@
 import os
 import shutil
 import numpy as np
+from SEQUOIASXS.sequoiasxs.synthetic_waveforms.synthetic_waveform_nrsur import synthetic_waveform_nrsur
 from config import *
 from sequoiasxs.priors.custom_priors import load_custom_priors
 from sequoiasxs.pipeline.run_inference_bilby  import run_inference
 from sequoiasxs.utils.evaluate_selected_surrogate import evaluate_selected_surrogate
-from sequoiasxs.utils.synthetic_waveform import synthetic_waveform
-
+from sequoiasxs.synthetic_waveforms.synthetic_waveform_dansur  import synthetic_waveform_dansur
+from sequoiasxs.synthetic_waveforms.synthetic_waveform_nrh  import synthetic_waveform_nrh
 
 def process_event(sim,surrogate_model, results):
     """
@@ -45,11 +46,11 @@ def process_event(sim,surrogate_model, results):
         # ---------------------------------------------------------
         # 1. Create output directory
         # ---------------------------------------------------------
-
-        outdir = os.path.join(results,f"outdir_NN_{sim}")
+        title = f"outdir_NN_{sim}" + f"_{surrogate_model}"
+        outdir = os.path.join(results, title)
         os.makedirs(outdir, exist_ok=True)
-        precession_or_not = evaluate_selected_surrogate(surrogate_model)
-
+        dicc["outdir"] = outdir
+        surrogate_model = evaluate_selected_surrogate(surrogate_model)
         # ---------------------------------------------------------
         # 2. Skip event if corner comparison already exists
         # ---------------------------------------------------------
@@ -70,18 +71,21 @@ def process_event(sim,surrogate_model, results):
 
                 return None
 
-      
+
 
         # ---------------------------------------------------------
         # 5. Load LVK configuration
         # ---------------------------------------------------------
 
-        dicc["precession_model"] = precession_or_not
-
-
+        dicc["surrogate_model"] = surrogate_model
         dicc["sxs"] = sim
-        ifos = synthetic_waveform(dicc)
-        
+        if surrogate_model in 'dansur':
+            ifos = synthetic_waveform_dansur(dicc)
+        elif surrogate_model in 'nrhybsur3dq8':
+            ifos = synthetic_waveform_nrh(dicc)
+        else:
+             ifos = synthetic_waveform_nrsur(dicc)
+
         targ_keys, priors = load_custom_priors(dicc)
 
         # ---------------------------------------------------------
@@ -116,7 +120,6 @@ def process_event(sim,surrogate_model, results):
         # ---------------------------------------------------------
         # 8. Run inference
         # ---------------------------------------------------------
-
         run_inference(
             ifos,
             dicc,
@@ -127,22 +130,12 @@ def process_event(sim,surrogate_model, results):
         )
 
 
-        # print("=" * 60)
-        # print("Plotting results...")
-        # print("=" * 60)
-        # print('Calculating mismatch...')
-        # O = overlap(dicc["signal"][1], dicc["generated_waveform"],  dicc["sampling-frequency"])
-        # loss = L2(dicc["signal"][1], dicc["generated_waveform"],  dicc["sampling-frequency"])
-
-        # print(f"Overlap = {O:.8f}")
-        # print(f"L2      = {loss:.8f}")
-
         print(f"Event {sim} processed successfully.")
 
         
     
         return None
-    except Exception as e:
+    except ZeroDivisionError as e:
 
 
         if (
@@ -156,7 +149,5 @@ def process_event(sim,surrogate_model, results):
             print(f"Exception while processing {sim}: {e}")
             problem = str(e)
 
-        if os.path.exists(outdir):
-            shutil.rmtree(outdir)
 
         return problem

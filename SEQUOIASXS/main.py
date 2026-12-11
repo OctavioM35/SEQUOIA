@@ -25,8 +25,12 @@ def main():
   
     total_events = len(sxs_simulation)
     print(f"Found {total_events} event(s)")
-    for i, sim in enumerate(sxs_simulation, start=1):
+    for surrogate_model in surrogate_model_to_use:
+        print("\n" + "=" * 60)
+        print(f"Using surrogate model: {surrogate_model}")
+        print("=" * 60)
 
+        for i, sim in enumerate(sxs_simulation, start=1):
             print("\n" + "=" * 60)
             print(f"Processing event {sim}")
             print(f"Event {i}/{total_events}")
@@ -36,9 +40,8 @@ def main():
 
             if problem is not None:
                     events_with_issues.append(
-                        (sim, problem)
+                        (sim, surrogate_model, problem)
                     )
-
 
     print("\n" + "=" * 60)
     print("Pipeline execution completed")
@@ -46,8 +49,8 @@ def main():
 
     print("Events with issues: ")
 
-    for folder, reason in events_with_issues:
-                print(f"  - {folder}: {reason}")
+    for folder, surrogate_model, reason in events_with_issues:
+                print(f"  - {folder} ({surrogate_model}): {reason}")
     print('Number of events with issues: ' , len(events_with_issues))
 
 

@@ -493,5 +493,8 @@ def synthetic_waveform(dicc):
     plt.tight_layout()
     plt.savefig("signal_SXS_modes.png", dpi=200)
     plt.close()
+    dicc['inyection'] = injection_parameters
+    print( dicc['inyection'])
+    raise Exception
 
     return ifos
