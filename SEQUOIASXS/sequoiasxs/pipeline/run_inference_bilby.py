@@ -23,7 +23,6 @@ except ImportError:
 
 
 import time
-import json
 import numpy as np
 import bilby
 import matplotlib.pyplot as plt
@@ -191,16 +190,6 @@ def run_inference(ifos, dicc,targ_keys, priors, outdir,folder):
     }
 
 
-    # ---------------------------------------------------------
-    # 8.3 Save execution time
-    # ---------------------------------------------------------
-
-
-    title = label + "_execution_time.json"
-    time_outdir = os.path.join(outdir, title)
-    with open(time_outdir, "w") as f:
-            json.dump(timing, f, indent=4)
-
     print(f"Execution time: {execution_time / 60:.2f} min")
 
     # ---------------------------------------------------------
@@ -223,7 +212,7 @@ def run_inference(ifos, dicc,targ_keys, priors, outdir,folder):
     plt.xlabel("Time [s]", fontsize=12)
     plt.ylabel("h strain", fontsize=12)
     plt.savefig(os.path.join(outdir, title + '.jpg' ))
-    diference(outdir,label,dicc)
+    diference(outdir, label, dicc, timing=timing)
     post = bilby.gw.conversion.generate_all_bbh_parameters(result.posterior)
     print("chi_eff:", np.median(post["chi_eff"]), np.percentile(post["chi_eff"], [16, 84]))
 

@@ -5,8 +5,6 @@
 # 1. Paths
 # ============================================================
 
-from astropy.units import TR
-
 
 results = (
     "/home/octaio-m/PycharmProjects/PythonProject/TFG/DANSur_22-master/simulations/pruebafinal"
@@ -15,7 +13,6 @@ results = (
 # ============================================================
 # 2. Event selection
 # ============================================================
-
 sxs_simulation =  [ # Masas simétricas, baja diferencia de spin
     "SXS:BBH:0198", "SXS:BBH:0310", "SXS:BBH:0311", "SXS:BBH:0574",
     "SXS:BBH:0584", "SXS:BBH:0593", "SXS:BBH:0610", "SXS:BBH:0613",
@@ -83,7 +80,7 @@ surrogate_model_to_use = [ 'DANSurHM', 'NRSur7dq4' , 'NRHybSur3dq8']  # Options:
 
 #False -> reruns already finished events
 #True -> skips processed events
-skip = True
+skip = False
 
 npoints = 500
 
@@ -103,7 +100,7 @@ dicc = {
 
     "duration": 'to be determined',
 
-    "sampling-frequency": 2048,
+    "sampling-frequency": 4096,
 
     # --------------------------------------------------------
     # Waveform parameter configuration
